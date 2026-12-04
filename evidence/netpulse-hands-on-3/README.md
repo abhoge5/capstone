@@ -8,9 +8,8 @@
 - `pytest-output.png` and `pytest-and-isolation-output.txt`: screenshot and actual captured test output; 21 tests passed, and the live database was unchanged.
 - `crud-demo-output.txt`: create, read, update, and delete against a temporary database.
 - `hands-on-2-baseline.tar.gz`: source snapshot from before the SQLite refactor, without the live database.
+- `git-commits.txt` and `git-commits.png`: actual Git log output showing the baseline and Hands-on 3 commits.
 
 The project README explains Uvicorn, FastAPI, ASGI, WSGI, and persistence. The live `netpulse.db` is ignored by Git and is not included in this evidence folder.
 
-## Still Needed
-
-The recovered Hands-on 1 baseline was committed as `d0ad925`; the later commit contains the Hands-on 2 and Hands-on 3 changes. A screenshot of the later Git commit is still needed.
+The recovered Hands-on 1 baseline is commit `d0ad925`; commit `9c9b795` contains the Hands-on 2 and Hands-on 3 changes.
