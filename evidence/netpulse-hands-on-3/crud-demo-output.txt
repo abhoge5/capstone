@@ -1,0 +1,4 @@
+Create: registered DEMO-101
+Read: DEMO-101 is online
+Update: DEMO-101 is offline
+Delete: DEMO-101 removed from the temporary database
