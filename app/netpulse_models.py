@@ -2,14 +2,14 @@ from datetime import datetime
 from ipaddress import IPv4Address
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
 DeviceType = Literal["router", "switch", "server"]
 DeviceStatus = Literal["online", "offline"]
 
 
-class DeviceCreate(BaseModel):
+class DeviceFields(BaseModel):
     model_config = ConfigDict(json_schema_extra={"example": {
         "device_id": "RTR-101",
         "name": "Branch Router",
@@ -25,7 +25,16 @@ class DeviceCreate(BaseModel):
     status: DeviceStatus = "online"
 
 
-class DeviceResponse(DeviceCreate):
+class DeviceCreate(DeviceFields):
+    @field_validator("device_id", "name")
+    @classmethod
+    def require_nonblank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Must not be blank")
+        return value
+
+
+class DeviceResponse(DeviceFields):
     pass
 
 
@@ -46,6 +55,37 @@ class DeviceSummary(BaseModel):
     online_count: int
     offline_count: int
     device_types: list[str]
+
+
+class DeviceTypeAnalytics(BaseModel):
+    device_type: str
+    online: int
+    offline: int
+
+
+class DeviceAlertCount(BaseModel):
+    device_id: str
+    name: str
+    alert_count: int
+
+
+class LatestDeviceAlert(BaseModel):
+    id: int
+    device_id: str
+    name: str
+    message: str
+    timestamp: datetime
+
+
+class DeviceAnalytics(BaseModel):
+    total_devices: int
+    online_devices: int
+    offline_devices: int
+    by_type: list[DeviceTypeAnalytics]
+    total_alerts: int
+    alerts_per_device: list[DeviceAlertCount]
+    repeated_alert_devices: list[DeviceAlertCount]
+    latest_alerts: list[LatestDeviceAlert]
 
 
 class ProbeResponse(BaseModel):

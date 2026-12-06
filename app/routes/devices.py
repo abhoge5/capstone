@@ -1,13 +1,21 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.dependencies import get_device_service
-from app.netpulse_models import AlertResponse, DeviceCreate, DeviceResponse, DeviceSummary, ProbeResponse, StatusUpdate
+from app.db.database import get_session
+from app.netpulse_models import AlertResponse, DeviceAnalytics, DeviceCreate, DeviceResponse, DeviceStatus, DeviceSummary, DeviceType, ProbeResponse, StatusUpdate
+from app.repositories.analytics_repository import AnalyticsRepository
 from app.services.device_service import DeviceService
 from app.services.probe import simulate_device_probe
 
 
 router = APIRouter()
+
+
+@router.get("/analytics/devices", response_model=DeviceAnalytics)
+def device_analytics(session: Session = Depends(get_session, scope="function")) -> DeviceAnalytics:
+    return AnalyticsRepository(session).device_analytics()
 
 
 @router.post(
@@ -19,8 +27,13 @@ def register_device(device: DeviceCreate, service: DeviceService = Depends(get_d
 
 
 @router.get("/devices", response_model=list[DeviceResponse])
-def list_devices(service: DeviceService = Depends(get_device_service)) -> list[DeviceResponse]:
-    return service.list()
+def list_devices(
+    status: DeviceStatus | None = None, device_type: DeviceType | None = None,
+    search: str | None = None, limit: int | None = Query(default=None, ge=1, le=100),
+    offset: int | None = Query(default=None, ge=0),
+    service: DeviceService = Depends(get_device_service),
+) -> list[DeviceResponse]:
+    return service.list(status, device_type, search, limit, offset)
 
 
 @router.get("/devices/summary", response_model=DeviceSummary)

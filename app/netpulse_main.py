@@ -1,7 +1,10 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.db import models
 from app.db.database import Base, engine
@@ -15,7 +18,24 @@ async def lifespan(app: FastAPI):
 	yield
 
 
-app = FastAPI(title="NetPulse", description="Device monitoring API", lifespan=lifespan)
+swagger_ui_path = Path(__file__).resolve().parents[1] / "frontend" / "node_modules" / "swagger-ui-dist"
+app = FastAPI(
+	title="NetPulse", description="Device monitoring API", lifespan=lifespan,
+	docs_url=None if swagger_ui_path.is_dir() else "/docs",
+)
+
+
+if swagger_ui_path.is_dir():
+	app.mount("/swagger-assets", StaticFiles(directory=swagger_ui_path), name="swagger-assets")
+
+	@app.get("/docs", include_in_schema=False)
+	async def swagger_docs():
+		return get_swagger_ui_html(
+			openapi_url=app.openapi_url, title="NetPulse - Swagger UI",
+			swagger_js_url="/swagger-assets/swagger-ui-bundle.js",
+			swagger_css_url="/swagger-assets/swagger-ui.css",
+			swagger_favicon_url="/swagger-assets/favicon-32x32.png",
+		)
 
 
 @app.exception_handler(DeviceAlreadyExistsError)

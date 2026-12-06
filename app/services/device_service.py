@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 from app.events import create_offline_alert
-from app.netpulse_models import AlertResponse, DeviceCreate, DeviceResponse, DeviceStatus, DeviceSummary
+from app.netpulse_models import AlertResponse, DeviceCreate, DeviceResponse, DeviceStatus, DeviceSummary, DeviceType
 from app.repositories.contracts import DeviceRepository
+
+
+DEFAULT_PAGE_SIZE = 20
 
 
 class DeviceAlreadyExistsError(Exception):
@@ -22,8 +25,23 @@ class DeviceService:
             raise DeviceAlreadyExistsError(device.device_id)
         return self._repository.add_device(device)
 
-    def list(self) -> list[DeviceResponse]:
-        return self._repository.list_devices()
+    def list(
+        self, status: DeviceStatus | None = None, device_type: DeviceType | None = None,
+        search: str | None = None, limit: int | None = None, offset: int | None = None,
+    ) -> list[DeviceResponse]:
+        devices = self._repository.list_devices()
+        if status is not None:
+            devices = [device for device in devices if device.status == status]
+        if device_type is not None:
+            devices = [device for device in devices if device.device_type == device_type]
+        if search is not None:
+            query = search.casefold()
+            devices = [device for device in devices if query in device.name.casefold()]
+        devices.sort(key=lambda device: device.device_id)
+        if offset is not None and limit is None:
+            limit = DEFAULT_PAGE_SIZE
+        start = offset or 0
+        return devices[start:start + limit] if limit is not None else devices[start:]
 
     def get_device_summary(self) -> DeviceSummary:
         devices = self._repository.list_devices()
