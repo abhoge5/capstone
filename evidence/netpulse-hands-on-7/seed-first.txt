@@ -1,0 +1,3 @@
+Backup: /home/abhoge615/Desktop/casptone/netpulse.db.hands-on-7-7ffdb321e8c048cb954acac987335409.bak
+Inserted: 4; IDs: [1, 2, 3, 4]
+Skipped: 0; IDs: []

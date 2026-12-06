@@ -1,0 +1,17 @@
+
+outer join counts
+(7, 0, 0, 'SCAN d USING COVERING INDEX sqlite_autoindex_devices_1')
+(17, 0, 0, 'SEARCH a USING AUTOMATIC COVERING INDEX (device_id=?) LEFT-JOIN')
+
+repeated alerts
+(7, 0, 0, 'SCAN a')
+(9, 0, 0, 'SEARCH d USING COVERING INDEX sqlite_autoindex_devices_1 (device_id=?)')
+(13, 0, 0, 'USE TEMP B-TREE FOR GROUP BY')
+
+latest per device
+(2, 0, 0, 'CO-ROUTINE (subquery-1)')
+(5, 2, 0, 'CO-ROUTINE (subquery-3)')
+(8, 5, 0, 'SCAN alerts')
+(18, 5, 0, 'USE TEMP B-TREE FOR ORDER BY')
+(36, 2, 0, 'SCAN (subquery-3)')
+(82, 0, 0, 'SCAN (subquery-1)')

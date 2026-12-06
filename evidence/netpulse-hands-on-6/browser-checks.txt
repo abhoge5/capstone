@@ -1,0 +1,22 @@
+{
+  "registration": 201,
+  "total": 18,
+  "counts": [
+    "18",
+    "14",
+    "4"
+  ],
+  "search": 3,
+  "offline": 4,
+  "combined": 1,
+  "empty": true,
+  "clear": true,
+  "reload": true,
+  "mobile": {
+    "viewport": 375,
+    "width": 375,
+    "dialogLeft": 19,
+    "dialogRight": 356
+  },
+  "invalidIPv4": true
+}

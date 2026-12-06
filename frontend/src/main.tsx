@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Activity, CircleCheck, CircleOff, Database, Network, Plus, RefreshCw, Router, Search, Server, Workflow, X } from 'lucide-react'
+import { Activity, CircleCheck, CircleOff, Database, LogOut, Network, Plus, RefreshCw, Router, Search, Server, Workflow, X } from 'lucide-react'
 import { Analytics } from './Analytics'
+import { ApiError, apiRequest } from './api'
+import { AuthProvider, useAuth } from './AuthContext'
+import { LoginPage } from './LoginPage'
 import './styles.css'
 
 type Device = {
@@ -12,7 +15,7 @@ type Device = {
   status: 'online' | 'offline'
 }
 
-function AddDeviceForm({ onClose, onCreated }: { onClose: () => void, onCreated: (name: string) => void }) {
+function AddDeviceForm({ token, onClose, onCreated }: { token: string, onClose: () => void, onCreated: (name: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -43,15 +46,10 @@ function AddDeviceForm({ onClose, onCreated }: { onClose: () => void, onCreated:
     setError('')
     setSubmitting(true)
     try {
-      const response = await fetch('/devices', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(device),
-      })
-      if (response.status === 409) throw new Error('A device with this ID already exists.')
-      if (response.status === 422) throw new Error('Check the device details and try again.')
-      if (!response.ok) throw new Error('Unable to add the device. Please try again.')
+      await apiRequest<Device>('/devices', { token, method: 'POST', body: device })
       onCreated(device.name)
     } catch (reason) {
-      setError(reason instanceof TypeError ? 'Unable to reach the API. Check your connection and try again.' : reason instanceof Error ? reason.message : 'Unable to add the device.')
+      setError(reason instanceof ApiError && reason.status === 409 ? 'A device with this ID already exists.' : reason instanceof ApiError && reason.status === 422 ? 'Check the device details and try again.' : reason instanceof ApiError && reason.status === 403 ? reason.message : 'Unable to add the device. Check your connection and try again.')
     } finally {
       setSubmitting(false)
     }
@@ -70,7 +68,9 @@ function AddDeviceForm({ onClose, onCreated }: { onClose: () => void, onCreated:
   </dialog>
 }
 
-function App() {
+function Dashboard() {
+  const { session, logout } = useAuth()
+  const { token, user } = session!
   const [devices, setDevices] = useState<Device[]>([])
   const [inventory, setInventory] = useState<Device[]>([])
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -81,16 +81,15 @@ function App() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
+  const [listError, setListError] = useState('Unable to load devices. Check the API connection and try again.')
+  const [statusError, setStatusError] = useState('')
+  const [updating, setUpdating] = useState<string | null>(null)
   const hasFilters = Boolean(search || statusFilter || typeFilter)
 
   useEffect(() => {
     const controller = new AbortController()
     setSummaryState('loading')
-    fetch('/devices', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('Unable to load devices')
-        return response.json() as Promise<Device[]>
-      })
+    apiRequest<Device[]>('/devices', { token, signal: controller.signal })
       .then((data) => {
         if (!Array.isArray(data)) throw new Error('Invalid device response')
         if (!controller.signal.aborted) {
@@ -102,7 +101,7 @@ function App() {
         if (!controller.signal.aborted) setSummaryState('error')
       })
     return () => controller.abort()
-  }, [attempt])
+  }, [attempt, token])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -112,11 +111,7 @@ function App() {
     if (typeFilter) params.set('device_type', typeFilter)
     const query = params.toString()
     setState('loading')
-    fetch(`/devices${query ? `?${query}` : ''}`, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('Unable to load devices')
-        return response.json() as Promise<Device[]>
-      })
+    apiRequest<Device[]>(`/devices${query ? `?${query}` : ''}`, { token, signal: controller.signal })
       .then((data) => {
         if (!Array.isArray(data)) throw new Error('Invalid device response')
         if (!controller.signal.aborted) {
@@ -124,11 +119,22 @@ function App() {
           setState('ready')
         }
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setState('error')
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) { setListError(error instanceof ApiError && error.status === 403 ? error.message : 'Unable to load devices. Check the API connection and try again.'); setState('error') }
       })
     return () => controller.abort()
-  }, [attempt, search, statusFilter, typeFilter])
+  }, [attempt, search, statusFilter, typeFilter, token])
+
+  async function updateStatus(device: Device, status: Device['status']) {
+    setStatusError('')
+    setUpdating(device.device_id)
+    try {
+      await apiRequest<Device>(`/devices/${encodeURIComponent(device.device_id)}/status`, { token, method: 'PATCH', body: { status } })
+      setAttempt((value) => value + 1)
+    } catch (error) {
+      setStatusError(error instanceof ApiError && error.status === 403 ? error.message : 'Unable to update device status. Please try again.')
+    } finally { setUpdating(null) }
+  }
 
   const online = inventory.filter((device) => device.status === 'online').length
   const offline = inventory.filter((device) => device.status === 'offline').length
@@ -142,15 +148,15 @@ function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand"><span className="brand-icon"><Activity size={21} strokeWidth={2.5} /></span><span>NetPulse</span></div>
-        <div className="topbar-label"><span className="connection-dot" /> NETWORK OPERATIONS</div>
+        <div className="user-menu"><span className="user-name">{user.username}</span><span className="user-role">{user.role}</span><button className="icon-button" onClick={logout} title="Log out" aria-label="Log out"><LogOut size={18} /></button></div>
       </header>
       <main>
         <div className="page-heading">
           <div><p className="eyebrow">NETWORK OVERVIEW</p><h1>Device inventory</h1><p className="subtitle">A live view of your network devices.</p></div>
-          <div className="heading-actions"><button className="refresh-button" onClick={() => setAttempt((value) => value + 1)} disabled={state === 'loading'} title="Refresh inventory"><RefreshCw size={16} /> Refresh</button><button className="primary-button" onClick={() => { setSuccess(''); setShowForm(true) }}><Plus size={16} /> Add Device</button></div>
+          <div className="heading-actions"><button className="refresh-button" onClick={() => setAttempt((value) => value + 1)} disabled={state === 'loading'} title="Refresh inventory"><RefreshCw size={16} /> Refresh</button>{user.role === 'admin' && <button className="primary-button" onClick={() => { setSuccess(''); setShowForm(true) }}><Plus size={16} /> Add Device</button>}</div>
         </div>
         {success && <p className="success-message" role="status">{success}</p>}
-        {showForm && <AddDeviceForm onClose={() => setShowForm(false)} onCreated={(name) => { setShowForm(false); setSuccess(`${name} added successfully.`); setAttempt((value) => value + 1) }} />}
+        {showForm && user.role === 'admin' && <AddDeviceForm token={token} onClose={() => setShowForm(false)} onCreated={(name) => { setShowForm(false); setSuccess(`${name} added successfully.`); setAttempt((value) => value + 1) }} />}
         <section className="stats" aria-label="Device summary">
           {stats.map(({ label, value, icon: Icon, tone }) => (
             <article className="stat" key={label}>
@@ -161,7 +167,7 @@ function App() {
           ))}
         </section>
         {summaryState === 'error' && <p className="summary-error" role="alert">Unable to load inventory totals. Refresh to try again.</p>}
-        <Analytics refresh={attempt} />
+        <Analytics refresh={attempt} token={token} />
         <section className="inventory" aria-labelledby="inventory-title">
           <div className="inventory-heading"><div><h2 id="inventory-title">All devices</h2><p>Your registered network inventory</p></div><span className="record-count">{state === 'ready' ? `${devices.length} ${devices.length === 1 ? 'device' : 'devices'}` : 'Inventory'}</span></div>
           <div className="filters" aria-label="Device filters">
@@ -171,7 +177,8 @@ function App() {
             <button className="clear-button" disabled={!hasFilters} onClick={() => { setSearch(''); setStatusFilter(''); setTypeFilter('') }}>Clear Filters</button>
           </div>
           {state === 'loading' && <p className="state-message" role="status">Loading devices...</p>}
-          {state === 'error' && <div className="state-message" role="alert"><p>Unable to load devices. Check the API connection and try again.</p><button onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>}
+          {statusError && <p className="summary-error" role="alert">{statusError}</p>}
+          {state === 'error' && <div className="state-message" role="alert"><p>{listError}</p><button onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>}
           {state === 'ready' && devices.length === 0 && <p className="state-message">{hasFilters ? 'No devices match your filters.' : 'No devices in the inventory yet.'}</p>}
           {state === 'ready' && devices.length > 0 && <div className="table-scroll"><table>
             <thead><tr><th scope="col">Device</th><th scope="col">ID</th><th scope="col">Type</th><th scope="col">IP address</th><th scope="col">Status</th></tr></thead>
@@ -180,7 +187,7 @@ function App() {
               return <tr key={device.device_id}>
                 <td><div className="device-name"><span className="device-icon"><DeviceIcon size={17} /></span>{device.name}</div></td>
                 <td className="device-id">{device.device_id}</td><td className="device-type">{device.device_type}</td><td className="ip-address">{device.ip_address}</td>
-                <td><span className={`status ${device.status}`}><span />{device.status}</span></td>
+                <td>{user.role === 'admin' ? <select className={`status-select ${device.status}`} aria-label={`Status for ${device.name}`} value={device.status} disabled={updating !== null} onChange={(event) => updateStatus(device, event.target.value as Device['status'])}><option value="online">Online</option><option value="offline">Offline</option></select> : <span className={`status ${device.status}`}><span />{device.status}</span>}</td>
               </tr>
             })}</tbody>
           </table></div>}
@@ -191,4 +198,9 @@ function App() {
   )
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+function App() {
+  const { session } = useAuth()
+  return session ? <Dashboard key={session.token} /> : <LoginPage />
+}
+
+createRoot(document.getElementById('root')!).render(<AuthProvider><App /></AuthProvider>)

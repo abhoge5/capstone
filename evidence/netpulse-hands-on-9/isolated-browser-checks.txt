@@ -1,0 +1,48 @@
+{
+  "environment": "temporary isolated database cloned from local inventory",
+  "seedFirst": {
+    "inserted": 2,
+    "skipped": 0
+  },
+  "seedSecond": {
+    "inserted": 0,
+    "skipped": 2
+  },
+  "users": [
+    {
+      "username": "admin",
+      "role": "admin",
+      "active": true
+    },
+    {
+      "username": "viewer",
+      "role": "viewer",
+      "active": true
+    }
+  ],
+  "unauthenticated": {
+    "status": 401,
+    "body": {
+      "detail": "Invalid authentication credentials"
+    },
+    "wwwAuthenticate": "Bearer"
+  },
+  "viewerWrite": {
+    "status": 403,
+    "body": {
+      "detail": "Administrator access required"
+    }
+  },
+  "adminCreate": 201,
+  "adminStatusUpdate": 200,
+  "noRequestsBeforeLogin": true,
+  "adminAndViewerControls": true,
+  "forbiddenKeepsSession": true,
+  "unauthorizedReturnsToLogin": true,
+  "logoutAndRefreshRequireLogin": true,
+  "browserStorageEmpty": true,
+  "mobile": {
+    "viewport": 375,
+    "body": 375
+  }
+}

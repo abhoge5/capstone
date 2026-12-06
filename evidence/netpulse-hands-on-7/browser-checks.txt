@@ -1,0 +1,25 @@
+{
+  "analyticsStatus": 200,
+  "totals": [
+    18,
+    14,
+    4
+  ],
+  "totalAlerts": 4,
+  "repeated": [
+    {
+      "device_id": "36662fc3-459f-4198-9d72-29ed95110921",
+      "name": "Edge-Router-04",
+      "alert_count": 2
+    }
+  ],
+  "latestCards": 3,
+  "filtersPreserved": true,
+  "registrationRefresh": "POST simulated; analytics fetched from live API",
+  "mobile": {
+    "viewport": 375,
+    "body": 375
+  },
+  "analyticsErrorAndRetry": true,
+  "swagger": 200
+}

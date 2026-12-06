@@ -4,6 +4,6 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    proxy: { '/devices': 'http://127.0.0.1:8000', '/analytics': 'http://127.0.0.1:8000' },
+    proxy: { '/devices': 'http://127.0.0.1:8001', '/analytics': 'http://127.0.0.1:8001', '/auth': 'http://127.0.0.1:8001' },
   },
 })

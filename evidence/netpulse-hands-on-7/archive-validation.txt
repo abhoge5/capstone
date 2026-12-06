@@ -1,0 +1,4 @@
+Archive integrity: passed
+Unsafe paths: none
+Files: 42
+Archive: evidence/netpulse-hands-on-7/NetPulse_HandsOn07_Source.zip

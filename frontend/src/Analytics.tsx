@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { apiRequest, ApiError } from './api'
 
 type TypeCount = { device_type: string, online: number, offline: number }
 type AlertCount = { device_id: string, name: string, alert_count: number }
@@ -14,28 +15,25 @@ type DeviceAnalytics = {
   latest_alerts: LatestAlert[]
 }
 
-export function Analytics({ refresh }: { refresh: number }) {
+export function Analytics({ refresh, token }: { refresh: number, token: string }) {
   const [data, setData] = useState<DeviceAnalytics | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [retry, setRetry] = useState(0)
+  const [message, setMessage] = useState('Unable to load analytics.')
 
   useEffect(() => {
     const controller = new AbortController()
     setState('loading')
-    fetch('/analytics/devices', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('Unable to load analytics')
-        return response.json() as Promise<DeviceAnalytics>
-      })
+    apiRequest<DeviceAnalytics>('/analytics/devices', { token, signal: controller.signal })
       .then((result) => {
         if (!controller.signal.aborted) { setData(result); setState('ready') }
       })
-      .catch(() => { if (!controller.signal.aborted) setState('error') })
+      .catch((error: unknown) => { if (!controller.signal.aborted) { setMessage(error instanceof ApiError && error.status === 403 ? error.message : 'Unable to load analytics.'); setState('error') } })
     return () => controller.abort()
-  }, [refresh, retry])
+  }, [refresh, retry, token])
 
   if (state === 'loading') return <section className="analytics-message" aria-label="Analytics" role="status">Loading analytics...</section>
-  if (state === 'error' || !data) return <section className="analytics-message" aria-label="Analytics" role="alert">Unable to load analytics. <button className="clear-button" onClick={() => setRetry((value) => value + 1)}>Try again</button></section>
+  if (state === 'error' || !data) return <section className="analytics-message" aria-label="Analytics" role="alert">{message} <button className="clear-button" onClick={() => setRetry((value) => value + 1)}>Try again</button></section>
 
   const deviceTypes = ['router', 'switch', 'server'].map((deviceType) =>
     data.by_type.find((item) => item.device_type === deviceType) ?? { device_type: deviceType, online: 0, offline: 0 },

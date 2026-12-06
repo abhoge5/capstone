@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
+from app.auth import get_current_user, require_admin
 from app.dependencies import get_device_service
 from app.db.database import get_session
 from app.netpulse_models import AlertResponse, DeviceAnalytics, DeviceCreate, DeviceResponse, DeviceStatus, DeviceSummary, DeviceType, ProbeResponse, StatusUpdate
@@ -10,7 +11,8 @@ from app.services.device_service import DeviceService
 from app.services.probe import simulate_device_probe
 
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_current_user)])
+public_router = APIRouter()
 
 
 @router.get("/analytics/devices", response_model=DeviceAnalytics)
@@ -21,6 +23,7 @@ def device_analytics(session: Session = Depends(get_session, scope="function")) 
 @router.post(
     "/devices", response_model=DeviceResponse, status_code=status.HTTP_201_CREATED,
     responses={409: {"description": "Device ID already exists"}},
+    dependencies=[Depends(require_admin)],
 )
 def register_device(device: DeviceCreate, service: DeviceService = Depends(get_device_service)) -> DeviceResponse:
     return service.register(device)
@@ -61,6 +64,7 @@ async def probe_device(device_id: str, service: DeviceService = Depends(get_devi
 @router.patch(
     "/devices/{device_id}/status", response_model=DeviceResponse,
     responses={404: {"description": "Device not found"}},
+    dependencies=[Depends(require_admin)],
 )
 def update_device_status(device_id: str, update: StatusUpdate, service: DeviceService = Depends(get_device_service)) -> DeviceResponse:
     return service.update_status(device_id, update.status)
@@ -71,6 +75,6 @@ def list_alerts(service: DeviceService = Depends(get_device_service)) -> list[Al
     return service.list_alerts()
 
 
-@router.get("/health")
+@public_router.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}

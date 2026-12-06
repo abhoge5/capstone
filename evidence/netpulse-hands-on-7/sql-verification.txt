@@ -1,0 +1,10 @@
+Live integrity: ok
+Backup integrity: ok
+Device rows changed: 0 missing: 0
+Non-demo alerts unchanged: True
+JOIN / GROUP BY / HAVING:
+('36662fc3-459f-4198-9d72-29ed95110921', 'Edge-Router-04', 2)
+Latest alert per device:
+(4, '564dd7ad-f08f-4531-8595-c92124204b5a', '[NetPulse H7 DEMO 04] Device health check reported a warning', '2026-12-06 12:08:31.767905')
+(3, '3cf6f30e-543c-4276-8bc2-ed5efbb519e4', '[NetPulse H7 DEMO 03] Elevated network utilization', '2026-12-06 12:07:31.767905')
+(2, '36662fc3-459f-4198-9d72-29ed95110921', '[NetPulse H7 DEMO 02] Interface connectivity restored', '2026-12-06 12:06:31.767905')

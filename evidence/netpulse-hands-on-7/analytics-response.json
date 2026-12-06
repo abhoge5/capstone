@@ -1,0 +1,145 @@
+{
+    "total_devices": 18,
+    "online_devices": 14,
+    "offline_devices": 4,
+    "by_type": [
+        {
+            "device_type": "router",
+            "online": 4,
+            "offline": 2
+        },
+        {
+            "device_type": "server",
+            "online": 5,
+            "offline": 1
+        },
+        {
+            "device_type": "switch",
+            "online": 5,
+            "offline": 1
+        }
+    ],
+    "total_alerts": 4,
+    "alerts_per_device": [
+        {
+            "device_id": "0a62acfd-dbab-4943-9472-d6fdd5718661",
+            "name": "File-Server-04",
+            "alert_count": 0
+        },
+        {
+            "device_id": "14ce311f-2c1c-4a29-a929-3ede63b41fa3",
+            "name": "Lab-Switch-04",
+            "alert_count": 0
+        },
+        {
+            "device_id": "1ef43e63-3034-4f16-a5c6-2f13bb23349d",
+            "name": "Floor-Switch-02",
+            "alert_count": 0
+        },
+        {
+            "device_id": "2e5475af-7ba0-4405-87f4-ee279268ea3a",
+            "name": "Database-Server-02",
+            "alert_count": 0
+        },
+        {
+            "device_id": "36662fc3-459f-4198-9d72-29ed95110921",
+            "name": "Edge-Router-04",
+            "alert_count": 2
+        },
+        {
+            "device_id": "3cf6f30e-543c-4276-8bc2-ed5efbb519e4",
+            "name": "Lab-Router-05",
+            "alert_count": 1
+        },
+        {
+            "device_id": "53ce2373-e764-4e71-86a6-13c8c91b7b88",
+            "name": "App-Server-01",
+            "alert_count": 0
+        },
+        {
+            "device_id": "55456f3e-0645-44a4-bd4a-c73a4c2abff1",
+            "name": "Branch-Switch-03",
+            "alert_count": 0
+        },
+        {
+            "device_id": "564dd7ad-f08f-4531-8595-c92124204b5a",
+            "name": "Branch-Router-02",
+            "alert_count": 1
+        },
+        {
+            "device_id": "715d9309-63b9-49b9-bf2f-9e6f06d5911e",
+            "name": "Cisco-Core-Router-01",
+            "alert_count": 0
+        },
+        {
+            "device_id": "75756952-af10-4792-8303-e980e55ca48e",
+            "name": "Monitoring-Server-05",
+            "alert_count": 0
+        },
+        {
+            "device_id": "LAB6-1796558382804",
+            "name": "Chennai-Lab-Server",
+            "alert_count": 0
+        },
+        {
+            "device_id": "RTR-106",
+            "name": "Chennai-Edge-Router",
+            "alert_count": 0
+        },
+        {
+            "device_id": "SW-106",
+            "name": "Chennai-Access-Switch",
+            "alert_count": 0
+        },
+        {
+            "device_id": "b351c911-296e-4be6-ac70-4bf37c5deaf9",
+            "name": "Office-Router-03",
+            "alert_count": 0
+        },
+        {
+            "device_id": "d590f0d5-d8f2-45f1-80bf-bbabc063850b",
+            "name": "Backup-Server-03",
+            "alert_count": 0
+        },
+        {
+            "device_id": "e031988b-7bd9-4ce3-a22d-788d67948a1c",
+            "name": "Cisco-Edge-Switch-01",
+            "alert_count": 0
+        },
+        {
+            "device_id": "f840ece6-cbeb-49ac-a614-c53726fef175",
+            "name": "Access-Switch-05",
+            "alert_count": 0
+        }
+    ],
+    "repeated_alert_devices": [
+        {
+            "device_id": "36662fc3-459f-4198-9d72-29ed95110921",
+            "name": "Edge-Router-04",
+            "alert_count": 2
+        }
+    ],
+    "latest_alerts": [
+        {
+            "id": 4,
+            "device_id": "564dd7ad-f08f-4531-8595-c92124204b5a",
+            "name": "Branch-Router-02",
+            "message": "[NetPulse H7 DEMO 04] Device health check reported a warning",
+            "timestamp": "2026-12-06T12:08:31.767905Z"
+        },
+        {
+            "id": 3,
+            "device_id": "3cf6f30e-543c-4276-8bc2-ed5efbb519e4",
+            "name": "Lab-Router-05",
+            "message": "[NetPulse H7 DEMO 03] Elevated network utilization",
+            "timestamp": "2026-12-06T12:07:31.767905Z"
+        },
+        {
+            "id": 2,
+            "device_id": "36662fc3-459f-4198-9d72-29ed95110921",
+            "name": "Edge-Router-04",
+            "message": "[NetPulse H7 DEMO 02] Interface connectivity restored",
+            "timestamp": "2026-12-06T12:06:31.767905Z"
+        }
+    ]
+}
